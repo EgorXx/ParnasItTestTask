@@ -1,0 +1,20 @@
+services:
+  db:
+    image: postgres:17
+    container_name: order_db
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: order_db
+    volumes:
+      - pg_data:/var/lib/postgresql/data
+    ports:
+      - "5432:5432"
+    networks:
+      - custom_network
+
+volumes:
+  pg_data:
+
+networks:
+  custom_network:
