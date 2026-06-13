@@ -1,10 +1,12 @@
 package ru.kpfu.itis.sorokin.dto;
 
+import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotNull;
+import ru.kpfu.itis.sorokin.entity.OrderStatus;
 
 public record OrderPageRequestDto(
-        String status,
+        OrderStatus status,
 
         @NotNull
         @Min(0)
@@ -12,6 +14,7 @@ public record OrderPageRequestDto(
 
         @NotNull
         @Min(1)
+        @Max(100)
         Integer size,
 
         String sort

@@ -37,9 +37,9 @@ public class OrderController {
     @PutMapping("/orders/{id}/status")
     public ResponseEntity<Void> updateStatus(
             @PathVariable UUID id,
-            @RequestBody OrderStatusUpdateDto orderStatusUpdateDto
+            @Valid @RequestBody OrderStatusUpdateDto orderStatusUpdateDto
     ) {
-        orderService.updateStatus(id, orderStatusUpdateDto);
+        orderService.updateStatus(id, orderStatusUpdateDto.status());
         return ResponseEntity.ok().build();
     }
 }

@@ -11,5 +11,5 @@ public record OrderDetailDto(
         String customerName,
         LocalDateTime orderDate,
         OrderStatus status,
-        List<OrderItemViewDto> items
+        List<OrderItemResponseDto> items
 ) {}

@@ -2,7 +2,7 @@ package ru.kpfu.itis.sorokin.dto;
 
 import java.math.BigDecimal;
 
-public record OrderItemViewDto(
+public record OrderItemResponseDto(
         Long id,
         String productName,
         Integer quantity,

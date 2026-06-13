@@ -31,6 +31,12 @@ public class ApiExceptionHandler {
                 .body(new ValidationErrorResponse("Validation failed", errors));
     }
 
+    @ExceptionHandler(IllegalArgumentException.class)
+    public ResponseEntity<ApiExceptionResponse> illegalArgument(IllegalArgumentException e) {
+        return ResponseEntity.badRequest()
+                .body(new ApiExceptionResponse(e.getMessage()));
+    }
+
     @ExceptionHandler(NotFoundException.class)
     public ResponseEntity<Void> notFound(NotFoundException e) {
         return ResponseEntity.notFound().build();

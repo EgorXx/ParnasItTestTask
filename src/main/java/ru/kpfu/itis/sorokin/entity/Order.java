@@ -68,4 +68,21 @@ public class Order {
     public final int hashCode() {
         return Hibernate.getClass(this).hashCode();
     }
+
+    public void addItem(OrderItem item) {
+        this.orderItems.add(item);
+        item.setOrder(this);
+    }
+
+    public static Order createNew(String customerName, OrderStatus status, List<OrderItem> items) {
+        Order order = new Order();
+        order.setCustomerName(customerName);
+        order.setStatus(status);
+
+        for (var item : items) {
+            order.addItem(item);
+        }
+
+        return order;
+    }
 }

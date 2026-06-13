@@ -53,4 +53,12 @@ public class OrderItem {
 
         return id != null && id.equals(other.id);
     }
+
+    public static OrderItem createNew(String productName, Integer quantity, BigDecimal price) {
+        OrderItem orderItem = new OrderItem();
+        orderItem.setProductName(productName);
+        orderItem.setQuantity(quantity);
+        orderItem.setPrice(price);
+        return orderItem;
+    }
 }
