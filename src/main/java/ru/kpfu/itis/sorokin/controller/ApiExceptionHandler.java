@@ -1,0 +1,44 @@
+package ru.kpfu.itis.sorokin.controller;
+
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.MethodArgumentNotValidException;
+import org.springframework.web.bind.annotation.ControllerAdvice;
+import org.springframework.web.bind.annotation.ExceptionHandler;
+import ru.kpfu.itis.sorokin.dto.ApiExceptionResponse;
+import ru.kpfu.itis.sorokin.dto.FieldErrorResponse;
+import ru.kpfu.itis.sorokin.dto.ValidationErrorResponse;
+import ru.kpfu.itis.sorokin.exception.NotFoundException;
+
+import java.util.List;
+
+@ControllerAdvice
+public class ApiExceptionHandler {
+    @ExceptionHandler(MethodArgumentNotValidException.class)
+    public ResponseEntity<ValidationErrorResponse> handleValidation(
+            MethodArgumentNotValidException ex
+    ) {
+        List<FieldErrorResponse> errors = ex.getBindingResult()
+                .getFieldErrors()
+                .stream()
+                .map(error -> new FieldErrorResponse(
+                        error.getField(),
+                        error.getDefaultMessage()
+                ))
+                .toList();
+
+        return ResponseEntity
+                .badRequest()
+                .body(new ValidationErrorResponse("Validation failed", errors));
+    }
+
+    @ExceptionHandler(NotFoundException.class)
+    public ResponseEntity<Void> notFound(NotFoundException e) {
+        return ResponseEntity.notFound().build();
+    }
+
+    @ExceptionHandler(Exception.class)
+    public ResponseEntity<ApiExceptionResponse> general() {
+        return ResponseEntity.internalServerError()
+                .body(new ApiExceptionResponse("Internal server error"));
+    }
+}
