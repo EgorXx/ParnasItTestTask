@@ -22,6 +22,7 @@ dependencies {
     implementation("org.springframework.boot:spring-boot-starter-data-jpa")
     implementation("org.springframework.boot:spring-boot-starter-validation")
     implementation("org.springframework.boot:spring-boot-starter-liquibase")
+    implementation("org.springframework.boot:spring-boot-starter-amqp")
     implementation("org.postgresql:postgresql:${postgresql}")
     implementation("org.mapstruct:mapstruct:1.6.3")
 

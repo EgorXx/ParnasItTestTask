@@ -13,3 +13,41 @@ spring:
   liquibase:
     enabled: true
     change-log: classpath:migrations/changelog/changelog-root.yaml
+
+  rabbitmq:
+    host: localhost
+    port: 5672
+    username: user
+    password: qwerty007
+
+    publisher-confirm-type: correlated
+    publisher-returns: true
+
+    template:
+      mandatory: true
+
+    listener:
+      simple:
+        acknowledge-mode: auto
+        default-requeue-rejected: false
+        retry:
+          enabled: true
+          initial-interval: 1s
+          multiplier: 2
+          max-interval: 10s
+          max-retries: 3
+
+
+app:
+  rabbitmq:
+    order-exchange: order.exchange
+    order-created-queue: order.created
+    order-created-routing-key: order.created
+
+    order-dlx-exchange: order.dlx
+    order-created-dlq: order.created.dlq
+    order-created-dlq-routing-key: order.created.dlq
+
+logging:
+  level:
+    ru.kpfu.itis.sorokin: INFO

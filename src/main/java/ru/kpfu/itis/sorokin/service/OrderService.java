@@ -1,6 +1,5 @@
 package ru.kpfu.itis.sorokin.service;
 
-import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
@@ -15,8 +14,10 @@ import ru.kpfu.itis.sorokin.entity.OrderStatus;
 import ru.kpfu.itis.sorokin.exception.NotFoundException;
 import ru.kpfu.itis.sorokin.mapper.OrderItemMapper;
 import ru.kpfu.itis.sorokin.mapper.OrderMapper;
+import ru.kpfu.itis.sorokin.rabbitmq.producer.OrderCreatedPublisher;
 import ru.kpfu.itis.sorokin.repository.OrderRepository;
 
+import java.math.BigDecimal;
 import java.util.List;
 import java.util.UUID;
 
@@ -27,6 +28,7 @@ public class OrderService {
     private final OrderRepository orderRepository;
     private final OrderMapper orderMapper;
     private final OrderItemMapper orderItemMapper;
+    private final OrderCreatedPublisher orderCreatedPublisher;
 
     @Transactional
     public void create(OrderCreateDto orderCreateDto) {
@@ -43,7 +45,25 @@ public class OrderService {
                 orderItems
         );
 
-        orderRepository.save(order);
+        // Плохо делать такое в одной транзакции, так как транзакция бд и внешнего сервиса
+        // Поэтому здесь лучше было использовать Transactional Outbox
+
+        orderRepository.saveAndFlush(order);
+
+        OrderCreatedMessage orderMassage = toOrderMessage(order, orderItems);
+        orderCreatedPublisher.publish(orderMassage);
+    }
+
+    private OrderCreatedMessage toOrderMessage(Order order, List<OrderItem> items) {
+        BigDecimal totalAmount = items.stream()
+                .map(i -> i.getPrice().multiply(BigDecimal.valueOf(i.getQuantity())))
+                .reduce(BigDecimal.ZERO, BigDecimal::add);
+
+        return new OrderCreatedMessage(
+                order.getId(),
+                order.getCustomerName(),
+                totalAmount
+        );
     }
 
     public OrderPageResponseDto getPage(OrderPageRequestDto orderPageRequestDto) {
@@ -78,7 +98,7 @@ public class OrderService {
 
     public String extractSort(String sort) {
         if (sort == null) {
-            throw new IllegalArgumentException("Sort is null");
+            return "orderDate";
         }
 
         return switch (sort) {

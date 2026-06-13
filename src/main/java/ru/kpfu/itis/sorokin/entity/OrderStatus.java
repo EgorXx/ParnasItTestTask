@@ -23,7 +23,7 @@ public enum OrderStatus {
     @JsonCreator
     public static OrderStatus fromValue(String value) {
         for (OrderStatus status : values()) {
-            if (status.value.equals(value)) {
+            if (status.value.equals(value.toLowerCase())) {
                 return status;
             }
         }

@@ -1,5 +1,6 @@
 package ru.kpfu.itis.sorokin.controller;
 
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ControllerAdvice;
@@ -11,6 +12,7 @@ import ru.kpfu.itis.sorokin.exception.NotFoundException;
 
 import java.util.List;
 
+@Slf4j
 @ControllerAdvice
 public class ApiExceptionHandler {
     @ExceptionHandler(MethodArgumentNotValidException.class)
@@ -43,7 +45,8 @@ public class ApiExceptionHandler {
     }
 
     @ExceptionHandler(Exception.class)
-    public ResponseEntity<ApiExceptionResponse> general() {
+    public ResponseEntity<ApiExceptionResponse> general(Exception e) {
+        log.error("Something went wrong: message={}", e.getMessage());
         return ResponseEntity.internalServerError()
                 .body(new ApiExceptionResponse("Internal server error"));
     }
