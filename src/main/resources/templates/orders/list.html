@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Заказы</title>
+</head>
+<body>
+<h1>Заказы</h1>
+
+<form th:action="@{/orders}" method="get">
+    <label>Статус:
+        <select name="status">
+            <option value="">Все</option>
+            <option th:each="s : ${T(ru.kpfu.itis.sorokin.entity.OrderStatus).values()}"
+                    th:value="${s}"
+                    th:text="${s}"
+                    th:selected="${status == s}"></option>
+        </select>
+    </label>
+    <button type="submit">Фильтр</button>
+</form>
+
+<table>
+    <thead>
+    <tr>
+        <th>ID</th>
+        <th>Покупатель</th>
+        <th>Дата</th>
+        <th>Статус</th>
+        <th></th>
+    </tr>
+    </thead>
+    <tbody>
+    <tr th:each="o : ${page.content()}">
+        <td th:text="${o.id()}"></td>
+        <td th:text="${o.customerName()}"></td>
+        <td th:text="${o.orderDate()}"></td>
+        <td th:text="${o.status()}"></td>
+        <td><a th:href="@{/orders/{id}(id=${o.id()})}">Детали</a></td>
+    </tr>
+    </tbody>
+</table>
+
+<p>
+    Страница <span th:text="${page.page() + 1}"></span> из <span th:text="${page.totalPages()}"></span>
+    (всего <span th:text="${page.totalElements()}"></span>)
+</p>
+
+<p>
+    <a th:if="${page.page() > 0}"
+       th:href="@{/orders(page=${page.page() - 1}, size=${page.size()}, status=${status})}">← Назад</a>
+    <a th:if="${page.page() + 1 < page.totalPages()}"
+       th:href="@{/orders(page=${page.page() + 1}, size=${page.size()}, status=${status})}">Вперёд →</a>
+</p>
+
+<a href="/orders/new">Новый заказ</a>
+</body>
+</html>
