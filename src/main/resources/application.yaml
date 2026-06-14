@@ -1,8 +1,11 @@
 spring:
+  config:
+    import: optional:file:.env[.properties]
+
   datasource:
-    url: jdbc:postgresql://localhost:5432/order_db
-    username: postgres
-    password: postgres
+    url: jdbc:postgresql://${DB_HOST:localhost}:${DB_PORT:5432}/${DB_NAME:order_db}
+    username: ${DB_USERNAME:postgres}
+    password: ${DB_PASSWORD:postgres}
     driver-class-name: org.postgresql.Driver
 
   jpa:
@@ -17,8 +20,8 @@ spring:
   rabbitmq:
     host: localhost
     port: 5672
-    username: user
-    password: qwerty007
+    username: ${RABBITMQ_USER:user}
+    password: ${RABBITMQ_PASS:qwerty007}
 
     publisher-confirm-type: correlated
     publisher-returns: true
